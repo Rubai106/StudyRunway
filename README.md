@@ -7,8 +7,10 @@
 
 **Live demo:** _deployment in progress — link will be added here once hosted._
 Guest demo mode (`STUDYRUNWAY_GUEST_DEMO=true`) lets a hosted preview run
-without Google OAuth; figures stay in the visitor's browser and sample data
-is labelled as sample. Full deployments should use Google sign-in (below).
+without Google OAuth; sample data is labelled as sample, and each browser
+gets its own anonymous guest session. Guest access switches off automatically
+once Google OAuth is configured, so it can never bypass sign-in. Full
+deployments should use Google sign-in (below).
 
 StudyRunway helps international students plan tuition funding, living costs,
 transfer comparisons and income-shock recovery with deterministic money math —
@@ -54,7 +56,7 @@ extraction) · sharp 0.35.5.
 
 ## Local setup and Google sign-in
 
-**Important:** Google sign-in is required to use StudyRunway, including its no-AI-key demo. The demo does not require an AI provider key, but it is not an authentication bypass.
+**Important:** Google sign-in is required unless the deployment explicitly enables guest demo mode (`STUDYRUNWAY_GUEST_DEMO=true`) *and* OAuth is unconfigured. The no-AI-key demo does not require an AI provider key.
 
 For local development:
 
@@ -107,8 +109,8 @@ This summary distinguishes working deterministic/local paths from features that 
 - **Official finance, banking and credit research.** A Vertex Gemini Google Search grounding path with official-domain and citation checks is implemented, but a live check on 16 October 2026 returned no cited pages after three searches, so source-backed live answers were not verified at that check. The app withholds answers when citations fail its checks.
 - **Live model quality.** Provider adapters and an opt-in Vertex smoke check exist, but CI mostly uses deterministic/scripted or mocked provider responses. Live response consistency, citation availability, quotas and credentials must be checked in the target environment.
 - **Deep localization.** Some detailed planner controls and result cards can still show English text even when another assistant language is selected.
-- **Persistence and sync.** The documented Cloud Run setup supports Firestore-backed server task state when configured; local development defaults to process-local memory. Browser transcripts, reminders, personal budgets and preferences are stored on that device and do not sync across devices.
-- **Reminders and outbound actions.** Reminders are browser-local and notifications depend on permission and the app being open. Email is draft-only, not sent. No real payment rail is connected.
+- **Persistence and sync.** The documented Cloud Run setup supports Firestore-backed server task state when configured; local development defaults to process-local memory. Browser transcripts, reminders, personal budgets and preferences are stored on that device and do not sync across devices. "Delete my data" wipes the device data and deletes the active conversation's server session.
+- **Reminders and outbound actions.** Reminders are browser-local; browser notifications depend on permission and the app being open, but reminders can be exported as a calendar (.ics) file so the user's own calendar alerts them after the app closes. Email is draft-only: copy it or open it in your own mail app and send it yourself — StudyRunway never sends mail. No real payment rail is connected.
 - **Production security posture.** The full dependency tree has not been cleared by a current audit, and the demo's route protections, rate limiting, provider configuration and storage still need deployment-specific review before real-user use.
 
 For detail and exact boundaries, see [Feature Status](docs/FEATURE_STATUS.md), [Limitations](docs/LIMITATIONS.md), [Setup](docs/SETUP.md), and [Security Self-Assessment](docs/SECURITY_SELF_ASSESSMENT.md).

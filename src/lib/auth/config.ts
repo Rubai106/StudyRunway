@@ -16,3 +16,12 @@ export function getGoogleAuthConfiguration() {
 export function isGuestDemoEnabled() {
   return process.env.STUDYRUNWAY_GUEST_DEMO === "true";
 }
+
+/**
+ * Guest access is active only when OAuth is NOT configured. If a deployment
+ * later adds Google sign-in, a leftover guest flag must not silently bypass
+ * it on the API while the page still shows the sign-in gate.
+ */
+export function isGuestDemoActive() {
+  return isGuestDemoEnabled() && !getGoogleAuthConfiguration().configured;
+}

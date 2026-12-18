@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { draftEmailMailto } from "@/lib/draftEmailLink";
 import { asString } from "./shared";
 
 const inputClass =
@@ -12,6 +13,8 @@ export default function DraftEmail({ data }: { data: Record<string, unknown> }) 
   const [body, setBody] = useState(asString(data["body"]));
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const mailto = draftEmailMailto(to, subject, body);
 
   const copy = async () => {
     const text = `To: ${to}\nSubject: ${subject}\n\n${body}`;
@@ -47,18 +50,18 @@ export default function DraftEmail({ data }: { data: Record<string, unknown> }) 
         role="note"
       >
         <span aria-hidden="true">⚠</span>
-        This is a draft only — nothing has been sent.
+        This is a draft only — nothing has been sent. Copy it, or open it in your own mail app and send it yourself.
       </p>
       <div className="mt-3 space-y-2.5">
         <div>
           <label
-            htmlFor="draft-email-to"
+            htmlFor={`draft-email-${uid}-to`}
             className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[var(--sr-ink)]/50"
           >
             To
           </label>
           <input
-            id="draft-email-to"
+            id={`draft-email-${uid}-to`}
             type="text"
             value={to}
             onChange={(e) => setTo(e.target.value)}
@@ -68,13 +71,13 @@ export default function DraftEmail({ data }: { data: Record<string, unknown> }) 
         </div>
         <div>
           <label
-            htmlFor="draft-email-subject"
+            htmlFor={`draft-email-${uid}-subject`}
             className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[var(--sr-ink)]/50"
           >
             Subject
           </label>
           <input
-            id="draft-email-subject"
+            id={`draft-email-${uid}-subject`}
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
@@ -83,13 +86,13 @@ export default function DraftEmail({ data }: { data: Record<string, unknown> }) 
         </div>
         <div>
           <label
-            htmlFor="draft-email-body"
+            htmlFor={`draft-email-${uid}-body`}
             className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[var(--sr-ink)]/50"
           >
             Body
           </label>
           <textarea
-            id="draft-email-body"
+            id={`draft-email-${uid}-body`}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={6}
@@ -104,6 +107,18 @@ export default function DraftEmail({ data }: { data: Record<string, unknown> }) 
           >
             {copied ? "✓ Copied" : "Copy email"}
           </button>
+          {mailto ? (
+            <a
+              href={mailto}
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--sr-pine)]/40 px-4 py-2 text-sm font-semibold text-[var(--sr-pine)] transition hover:bg-[var(--sr-pine)]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sr-pine)]"
+            >
+              Open in mail app
+            </a>
+          ) : (
+            <span className="text-xs text-[var(--sr-ink)]/55">
+              Add a valid recipient email to open this in your mail app.
+            </span>
+          )}
           {copyError && (
             <p role="alert" className="text-xs text-[var(--sr-clay)]">
               {copyError}

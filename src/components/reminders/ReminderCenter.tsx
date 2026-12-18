@@ -7,6 +7,7 @@ import {
   deleteReminder,
   loadReminders,
   notifyDueReminders,
+  remindersToIcs,
   OPEN_REMINDER_EVENT,
   REMINDERS_CHANGE_EVENT,
   type Reminder,
@@ -97,6 +98,17 @@ export default function ReminderCenter() {
   };
 
   const activeCount = reminders.filter((reminder) => !reminder.notifiedAt).length;
+
+  const exportCalendar = () => {
+    const blob = new Blob([remindersToIcs(reminders)], { type: "text/calendar" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "studyrunway-reminders.ics";
+    link.click();
+    URL.revokeObjectURL(url);
+    setNotice("Calendar file downloaded — import it into your calendar app so alerts fire even when StudyRunway is closed.");
+  };
 
   return (
     <div className="relative">
@@ -197,6 +209,16 @@ export default function ReminderCenter() {
 
           {error && <p className="mt-2 text-xs text-[var(--sr-clay)]" role="alert">{error}</p>}
           {notice && <p className="mt-2 text-xs text-[var(--sr-pine)]" role="status">{notice}</p>}
+
+          {reminders.length > 0 && (
+            <button
+              type="button"
+              onClick={exportCalendar}
+              className="mt-3 w-full rounded-xl border border-[var(--sr-pine)]/30 bg-[var(--sr-pine)]/5 px-3 py-2 text-xs font-semibold text-[var(--sr-pine)] hover:bg-[var(--sr-pine)]/10"
+            >
+              Export to calendar (.ics)
+            </button>
+          )}
 
           <ul className="mt-4 max-h-56 space-y-2 overflow-y-auto border-t border-[var(--sr-line)] pt-3">
             {reminders.length === 0 ? (

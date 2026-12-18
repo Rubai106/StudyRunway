@@ -86,7 +86,7 @@ const PHASE_LABELS: Record<string, string> = {
   verifying: "Double-checking the numbers…",
 };
 
-export default function ChatWorkspace({ storageScope }: { storageScope: string }) {
+export default function ChatWorkspace({ storageScope, guestDemo = false }: { storageScope: string; guestDemo?: boolean }) {
   const [storageReady, setStorageReady] = useState(false);
   useEffect(() => {
     setUserStorageScope(storageScope);
@@ -101,10 +101,10 @@ export default function ChatWorkspace({ storageScope }: { storageScope: string }
     );
   }
 
-  return <ChatWorkspaceContent />;
+  return <ChatWorkspaceContent guestDemo={guestDemo} />;
 }
 
-function ChatWorkspaceContent() {
+function ChatWorkspaceContent({ guestDemo = false }: { guestDemo?: boolean }) {
   const [language, setLanguage] = useState<LanguageCode>("en");
   useEffect(() => {
     try {
@@ -515,21 +515,39 @@ function ChatWorkspaceContent() {
     void sendMessage(prompt);
   }, [sendMessage]);
 
-  const deleteData = useCallback(() => {
+  const deleteData = useCallback(async () => {
     if (
-      typeof window !== "undefined" &&
-      window.confirm(
-        "Delete all StudyRunway conversation data stored on this device?",
+      typeof window === "undefined" ||
+      !window.confirm(
+        "Delete all StudyRunway data stored on this device and this conversation's server session?",
       )
     ) {
-      stop();
-      wipeStudyRunwayData();
-      setSessionId(newId());
-      setMessages([]);
-      setActiveStatus(null);
-      setComposerError(null);
+      return;
     }
-  }, [stop]);
+    stop();
+    // The server keeps task state for the active session; deleting only
+    // localStorage left it behind. Use the existing authenticated DELETE
+    // route. A 404 just means the server never stored this session.
+    let serverNote: string | null = null;
+    try {
+      const response = await fetch(
+        `/api/agent/chat?sessionId=${encodeURIComponent(sessionId)}`,
+        { method: "DELETE" },
+      );
+      if (!response.ok && response.status !== 404) {
+        serverNote =
+          "Device data was deleted, but the server session could not be deleted. It will expire on its own; try again later if you want it removed sooner.";
+      }
+    } catch {
+      serverNote =
+        "Device data was deleted, but the server could not be reached to delete this session. It will expire on its own.";
+    }
+    wipeStudyRunwayData();
+    setSessionId(newId());
+    setMessages([]);
+    setActiveStatus(null);
+    setComposerError(serverNote);
+  }, [sessionId, stop]);
 
   const lastUserMessage = useMemo(
     () => [...messages].reverse().find((m) => m.role === "user") ?? null,
@@ -660,10 +678,10 @@ function ChatWorkspaceContent() {
           >
             {translate(language, "newConversation")}
           </button>
-          <SignOutButton />
+          {!guestDemo && <SignOutButton />}
           <button
             type="button"
-            onClick={deleteData}
+            onClick={() => void deleteData()}
             disabled={!sessionReady}
             className="hidden rounded-xl border border-[var(--sr-line)] px-3 py-1.5 text-xs font-medium text-[var(--sr-ink)]/70 transition hover:bg-[var(--sr-mist)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sr-pine)] disabled:cursor-wait disabled:opacity-50 sm:block"
             title={translate(language, "deleteDataTitle")}
@@ -737,7 +755,7 @@ function ChatWorkspaceContent() {
           <div className="border-t border-[var(--sr-line)] bg-[var(--sr-paper)] px-3 pt-1 sm:hidden">
             <button
               type="button"
-              onClick={deleteData}
+              onClick={() => void deleteData()}
               disabled={!sessionReady}
               className="text-[11px] text-[var(--sr-ink)]/50 underline disabled:opacity-50"
             >

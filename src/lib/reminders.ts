@@ -111,3 +111,52 @@ export function requestReminder(title: string): void {
     }),
   );
 }
+
+function icsEscape(text: string): string {
+  return text
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+}
+
+function icsUtc(iso: string): string {
+  return new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+
+/**
+ * Calendar (.ics) export so a reminder can live in the user's own calendar
+ * app and fire after StudyRunway is closed — browser alerts alone cannot.
+ * Pure string building; the caller downloads it as a file.
+ */
+export function remindersToIcs(reminders: Reminder[], now = new Date()): string {
+  const stamp = icsUtc(now.toISOString());
+  const events = reminders.map((reminder) => {
+    const start = icsUtc(reminder.remindAt);
+    const end = icsUtc(new Date(Date.parse(reminder.remindAt) + 30 * 60_000).toISOString());
+    return [
+      "BEGIN:VEVENT",
+      `UID:${reminder.id}@studyrunway`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART:${start}`,
+      `DTEND:${end}`,
+      `SUMMARY:${icsEscape(reminder.title)}`,
+      "DESCRIPTION:StudyRunway student-finance reminder (exported from the browser-local reminder list).",
+      "BEGIN:VALARM",
+      "TRIGGER:PT0M",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${icsEscape(reminder.title)}`,
+      "END:VALARM",
+      "END:VEVENT",
+    ].join("\r\n");
+  });
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//StudyRunway//Reminders//EN",
+    "CALSCALE:GREGORIAN",
+    ...events,
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
+}

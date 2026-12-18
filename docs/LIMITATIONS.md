@@ -23,12 +23,15 @@ Honest boundaries, so nobody mistakes the demo for more than it is.
 - **No transfer booking or payments.** Wise can provide an indicative quote
   preview when enabled, but the app never claims a transfer was sent, initiated,
   or rate-locked. Other provider quotes entered by the user are not independently
-  checked. `draft_email` drafts only — sending is not implemented. Payment
+  checked. `draft_email` drafts only — StudyRunway never sends mail; the card
+  can copy the draft or open it in the user's own mail app (mailto) for them
+  to review and send. Payment
   execution is intentionally not connected to a provider.
 - **Reminders are browser-local.** They are stored on this device and can send
   generic browser alerts while StudyRunway is open and notification permission
   is granted. There is no background push delivery after the app is closed and
-  no cross-device sync.
+  no cross-device sync; export reminders as a calendar (.ics) file to get
+  alerts from your own calendar app instead.
 - **Wise Platform onboarding is external.** The opt-in Wise quote preview uses
   standard indicative pricing. Wise partner-specific pricing needs OAuth client
   credentials and mTLS, which are not implemented. Other providers' live FX
@@ -97,7 +100,9 @@ Honest boundaries, so nobody mistakes the demo for more than it is.
   and preferences remain in browser localStorage** (`studyrunway.*` keys,
   namespaced by an opaque hash of the signed-in account). They are not synced
   across devices. Clearing browser data or switching devices loses them.
-  "Delete my data" wipes the active account's StudyRunway keys on that device.
+  "Delete my data" wipes the active account's StudyRunway keys on that device
+  and deletes the active conversation's server session via the authenticated
+  DELETE route; older server sessions still expire on their own schedule.
 
 ## Engine & documents
 

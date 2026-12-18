@@ -1,7 +1,7 @@
 import ChatWorkspace from "@/components/chat/ChatWorkspace";
 import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 import { auth } from "@/auth";
-import { getGoogleAuthConfiguration, isGuestDemoEnabled } from "@/lib/auth/config";
+import { getGoogleAuthConfiguration, isGuestDemoActive } from "@/lib/auth/config";
 import { cookies } from "next/headers";
 import { createHash } from "node:crypto";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const configuration = getGoogleAuthConfiguration();
-  if (isGuestDemoEnabled() && !configuration.configured) {
+  if (isGuestDemoActive()) {
     const guest = (await cookies()).get("sr-guest")?.value ?? "anonymous";
     const storageScope = createHash("sha256").update(`guest:${guest}`).digest("hex").slice(0, 32);
     return (
@@ -19,7 +19,7 @@ export default async function Home() {
           data is labelled as sample. This is not financial advice and no real
           payment is sent.
         </p>
-        <ChatWorkspace storageScope={storageScope} />
+        <ChatWorkspace storageScope={storageScope} guestDemo />
       </>
     );
   }
