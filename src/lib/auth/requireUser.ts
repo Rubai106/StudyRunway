@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { getGoogleAuthConfiguration } from "./config";
+import { getGoogleAuthConfiguration, isGuestDemoEnabled } from "./config";
 
 export interface AuthenticatedUser {
   id: string;
@@ -10,6 +10,12 @@ export async function requireApiUser(): Promise<AuthenticatedUser | Response> {
   // Route unit tests exercise handlers directly without an HTTP auth boundary.
   // This identity is never available in development or production runtimes.
   if (process.env.NODE_ENV === "test") return { id: "route-test-user" };
+
+  if (isGuestDemoEnabled()) {
+    const { cookies } = await import("next/headers");
+    const guest = (await cookies()).get("sr-guest")?.value;
+    return { id: `guest:${guest ?? "anonymous"}` };
+  }
 
   if (!getGoogleAuthConfiguration().configured) {
     return Response.json(
@@ -35,7 +41,7 @@ export async function requireApiUser(): Promise<AuthenticatedUser | Response> {
 /** Map a browser-visible session ID into a private, user-bound server key. */
 export function scopeSessionId(userId: string, clientSessionId: string): string {
   if (process.env.NODE_ENV === "test") return clientSessionId;
-  const secret = process.env.AUTH_SECRET;
+  const secret = process.env.AUTH_SECRET ?? (isGuestDemoEnabled() ? "guest-demo-scope" : undefined);
   if (!secret) throw new Error("AUTH_SECRET is required to scope user sessions.");
   const digest = createHmac("sha256", secret)
     .update(`${userId}\0${clientSessionId}`)

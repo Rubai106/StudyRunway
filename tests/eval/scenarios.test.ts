@@ -430,7 +430,7 @@ describe("S5 — competing transfers: ranked by objective, deadline-aware, hones
       amountMinor: 120_000_000,
       fromCurrency: "BDT",
       toCurrency: "GBP",
-      deadlineIso: "2026-11-04",
+      deadlineIso: new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10),
       objective: "min_total_cost",
     });
     expect(result.ok).toBe(true);
@@ -483,11 +483,11 @@ describe("S5 — competing transfers: ranked by objective, deadline-aware, hones
   it("fastest objective re-ranks by arrival (different objective, different winner allowed)", async () => {
     const byCost = (await runTool(compareTransfersTool, {
       amountMinor: 120_000_000, fromCurrency: "BDT", toCurrency: "GBP",
-      deadlineIso: "2026-11-04", objective: "min_total_cost",
+      deadlineIso: new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10), objective: "min_total_cost",
     })).data as { ranked: { provider: string; arrivalLatest: string }[] };
     const bySpeed = (await runTool(compareTransfersTool, {
       amountMinor: 120_000_000, fromCurrency: "BDT", toCurrency: "GBP",
-      deadlineIso: "2026-11-04", objective: "fastest",
+      deadlineIso: new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10), objective: "fastest",
     })).data as { ranked: { provider: string; arrivalLatest: string }[] };
     if (bySpeed.ranked.length > 1) {
       for (let i = 1; i < bySpeed.ranked.length; i++) {

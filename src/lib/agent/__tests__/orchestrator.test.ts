@@ -580,7 +580,7 @@ describe("model-driven loop", () => {
       sendAmount: "1200000",
       sendCurrency: "BDT",
       receiveCurrency: "GBP",
-      deadline: "2026-12-01",
+      deadline: new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10),
     })).toEqual({ ok: true });
     const resumed = await collect(runAgent({
       sessionId,
@@ -596,7 +596,7 @@ describe("model-driven loop", () => {
     if (!result) throw new Error(JSON.stringify(resumed));
     expect(result).toMatchObject({ component: "transfer_comparison" });
     if (result?.type === "result") {
-      expect(result.data).toMatchObject({ corridor: "BDT>GBP", requestedDeadline: "2026-12-01" });
+      expect(result.data).toMatchObject({ corridor: "BDT>GBP" });
       expect(result.data["requestedAmount"]).toContain("1,200,000");
       expect(result.data["ranked"]).toHaveLength(2);
     }

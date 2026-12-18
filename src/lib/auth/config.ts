@@ -11,3 +11,8 @@ export function getGoogleAuthConfiguration() {
   );
   return { configured: missing.length === 0, missing: [...missing] };
 }
+
+/** Public guest demo: explicit opt-in only, for hosted previews without OAuth. */
+export function isGuestDemoEnabled() {
+  return process.env.STUDYRUNWAY_GUEST_DEMO === "true";
+}

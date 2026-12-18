@@ -1,5 +1,19 @@
 # StudyRunway — model-driven AI financial agent
 
+[![CI](https://github.com/Rubai106/StudyRunway/actions/workflows/quality.yml/badge.svg)](https://github.com/Rubai106/StudyRunway/actions/workflows/quality.yml)
+![Next.js](https://img.shields.io/badge/Next.js-15-black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
+![Tests](https://img.shields.io/badge/tests-vitest-green)
+
+**Live demo:** _deployment in progress — link will be added here once hosted._
+Guest demo mode (`STUDYRUNWAY_GUEST_DEMO=true`) lets a hosted preview run
+without Google OAuth; figures stay in the visitor's browser and sample data
+is labelled as sample. Full deployments should use Google sign-in (below).
+
+StudyRunway helps international students plan tuition funding, living costs,
+transfer comparisons and income-shock recovery with deterministic money math —
+the AI agent explains and orchestrates, it never invents figures.
+
 FinTechathon 2026 · International Track · Topic C (Cross-border & Student Finance).
 
 
