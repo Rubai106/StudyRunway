@@ -5,7 +5,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
 ![Tests](https://img.shields.io/badge/tests-vitest-green)
 
-**Live demo:** _deployment in progress — link will be added here once hosted._
+**Live demo:** https://studyrunway-agent-dnwlfigpsa-el.a.run.app/ (Google Cloud Run; sign-in required — hosted build may lag the latest main)
 Guest demo mode (`STUDYRUNWAY_GUEST_DEMO=true`) lets a hosted preview run
 without Google OAuth; sample data is labelled as sample, and each browser
 gets its own anonymous guest session. Guest access switches off automatically
